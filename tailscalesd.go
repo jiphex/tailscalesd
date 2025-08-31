@@ -51,21 +51,26 @@ const (
 	// LabelMetaTailnet is the name of the Tailnet from which this target
 	// information was retrieved. Not reported when using the local API.
 	LabelMetaTailnet = "__meta_tailscale_tailnet"
+
+	// LabelMetaTailnet is the name of the Tailnet from which this target
+	// information was retrieved. Not reported when using the local API.
+	LabelMetaMagicDNSSuffix = "__meta_tailscale_magic_dns_suffix"
 )
 
 // Device in a Tailnet, as reported by one of the various Tailscale APIs.
 type Device struct {
-	Addresses     []string `json:"addresses"`
-	API           string   `json:"api"`
-	Authorized    bool     `json:"authorized"`
-	ClientVersion string   `json:"clientVersion,omitempty"`
-	Hostname      string   `json:"hostname"`
-	ID            string   `json:"id"`
-	Name          string   `json:"name"`
-	Online        bool     `json:"online"`
-	OS            string   `json:"os"`
-	Tailnet       string   `json:"tailnet"`
-	Tags          []string `json:"tags"`
+	Addresses      []string `json:"addresses"`
+	API            string   `json:"api"`
+	Authorized     bool     `json:"authorized"`
+	ClientVersion  string   `json:"clientVersion,omitempty"`
+	Hostname       string   `json:"hostname"`
+	ID             string   `json:"id"`
+	Name           string   `json:"name"`
+	Online         bool     `json:"online"`
+	OS             string   `json:"os"`
+	Tailnet        string   `json:"tailnet"`
+	Tags           []string `json:"tags"`
+	MagicDNSSuffix string   `json:"magicDNSSuffix"`
 }
 
 // Discoverer of things exposed by the various Tailscale APIs.
@@ -145,6 +150,7 @@ func translate(devices []Device, filters ...TargetFilter) (found []TargetDescrip
 				LabelMetaDeviceName:          d.Name,
 				LabelMetaDeviceOS:            d.OS,
 				LabelMetaTailnet:             d.Tailnet,
+				LabelMetaMagicDNSSuffix:      d.MagicDNSSuffix,
 			},
 		}
 		for _, filter := range filters {

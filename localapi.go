@@ -23,9 +23,18 @@ const LocalAPISocket = "/run/tailscale/tailscaled.sock"
 // borrowed from version 1.22.2. For field details, see:
 // https://pkg.go.dev/tailscale.com@v1.22.2/ipn/ipnstate?utm_source=gopls#Status
 type interestingStatusSubset struct {
-	TailscaleIPs []netip.Addr // Tailscale IP(s) assigned to this node
-	Self         *interestingPeerStatusSubset
-	Peer         map[string]*interestingPeerStatusSubset
+	TailscaleIPs   []netip.Addr // Tailscale IP(s) assigned to this node
+	Self           *interestingPeerStatusSubset
+	Peer           map[string]*interestingPeerStatusSubset
+	CurrentTailnet *interestingTailnet
+	//// This is available but also in Tailnet, so better to use that and not duplicate
+	// MagicDNSSuffix string
+}
+
+type interestingTailnet struct {
+	Name            string
+	MagicDNSSuffix  string
+	MagicDNSEnabled bool
 }
 
 // interestingPeerStatusSubset is the PeerStatus equivalent of
@@ -106,6 +115,9 @@ func (a *localAPIClient) Devices(ctx context.Context, excludeOffline bool) ([]De
 		}
 		var device Device
 		translatePeerToDevice(peer, &device)
+		if status.CurrentTailnet != nil && status.CurrentTailnet.MagicDNSEnabled {
+			device.MagicDNSSuffix = status.CurrentTailnet.MagicDNSSuffix
+		}
 		devices = append(devices, device)
 	}
 	return devices, nil
